@@ -1,0 +1,95 @@
+{% require_js %}
+<script>
+  (function() {
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = "{{ get_asset_url('../../css/slick.css') }}";
+    css.media = 'print';          // Start non-blocking
+    css.onload = function() { this.media = 'all'; }; // Apply when loaded
+    document.head.appendChild(css);
+  })();
+
+  (function() {
+    if (!window.jQuery || !jQuery.fn || !jQuery.fn.slick) {
+      return;
+    }
+
+    var $ = jQuery;
+    var $root = $('.{{ name }}');
+
+    if (!$root.length) {
+      return;
+    }
+
+    var baseSpeed = {{ module.slider_settings.speed }};
+    var baseSlidesToShow = 7;
+
+    // Scale duration by slide width to keep motion constant.
+    function speedForSlides(slidesToShow) {
+      return Math.round(baseSpeed * (baseSlidesToShow / slidesToShow));
+    }
+
+    var responsiveSettings = [
+      {
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 4,
+          slidesToScroll: 1,
+          speed: speedForSlides(4)
+        }
+      },
+      {
+        breakpoint: 767,
+        settings: {
+          slidesToShow: 3,
+          slidesToScroll: 1,
+          speed: speedForSlides(3)
+        }
+      },
+      {
+        breakpoint: 479,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 1,
+          speed: speedForSlides(2)
+        }
+      }
+    ];
+
+    var sharedSettings = {
+      autoplay: {{ module.slider_settings.autoplay }},
+      autoplaySpeed: 0,
+      speed: baseSpeed,
+      cssEase: 'linear',
+      waitForAnimate: true,
+      arrows: false,
+      dots: false,
+      infinite: true,
+      slidesToShow: baseSlidesToShow,
+      slidesToScroll: 1,
+      pauseOnHover: false,
+      useTransform: true,
+      responsive: responsiveSettings
+    };
+
+    $root.find('.logo-slider__items--main').slick($.extend(true, {}, sharedSettings));
+
+    $root.find('.logo-slider__items--reverse')
+      .css('direction', 'rtl')
+      .slick($.extend(true, {}, sharedSettings, { rtl: true }));
+
+    let resizeTimer;
+    $(window).on('resize', function () {
+      clearTimeout(resizeTimer);
+
+      resizeTimer = setTimeout(function () {
+        const $sliders = $root.find('.logo-slider__items--main, .logo-slider__items--reverse');
+
+        $sliders.slick('slickPause');
+        $sliders.slick('setPosition');
+        $sliders.slick('slickPlay');
+      }, 200);
+    });
+  })();
+</script>
+{% end_require_js %}
